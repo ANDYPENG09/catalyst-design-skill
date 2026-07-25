@@ -1,6 +1,6 @@
 ---
 name: catalyst-design
-version: 1.0.4
+version: 1.0.5
 homepage: https://github.com/ANDYPENG09/catalyst-design-skill
 category: chemistry
 platforms:
@@ -68,7 +68,7 @@ When generating advice, surface the source tag of each cited entry and distingui
 1. **Parse input**. Extract the design goal and collect multi-source evidence — catalyst-search matrix `[CS]`, user-provided `[AI]`, external `[EXT]`. If the input is incomplete (missing reaction type or material system), ask the user to clarify first; do not guess.
 2. **Match rules by layer**. Map the goal to L1 theory (mechanism direction) → L2 methods (synthesis / characterization) → L3 parameters (windows) → L4 validation (evaluation path).
 3. **Generate advice**. Output composition, structure, synthesis, conditions, and validation. Each citation must note its source tag (and DOI) and confidence, and distinguish confirmed from guessed.
-4. **Dynamic backfill (evolve)**. If new user literature yields new rules, validate per `methodology_update_protocol.md` and backfill `design_methodology.md` and `methodology_registry.md` (source, DOI, confidence, status). For under-evidenced (only `[EXP]`) directions, proactively suggest a catalyst-search re-check to upgrade to `[CS]`.
+4. **Dynamic backfill (evolve, opt-in)**. Only when the user explicitly asks to update the knowledge base (e.g., "update your methodology" / "remember this"): validate new rules per `methodology_update_protocol.md` and backfill the skill's own `references/design_methodology.md` and `references/methodology_registry.md` (source, DOI, confidence, status). Otherwise keep the built-in methodology read-only and do **not** modify any skill files. For under-evidenced (only `[EXP]`) directions, proactively suggest a catalyst-search re-check to upgrade to `[CS]`.
 5. **Output**. Write the design proposal per `templates/design_proposal.md` and cite in GB/T 7714 (see catalyst-search's `templates/citation_gb7714.md` or this skill's own copy).
 
 ## Output interface
@@ -86,7 +86,7 @@ When generating advice, surface the source tag of each cited entry and distingui
 - Advice must be grounded in the built-in methodology or supplied literature; no ungrounded claims.
 - Clearly distinguish "literature-confirmed" from "empirical guess".
 - Advice must include an actionable validation path (characterization, testing) for user verification.
-- **Safety and permissions**: this skill only reads its own `references/` and `templates/`; it runs no system commands, writes no user files, makes no network requests beyond optional WebSearch / WebFetch, and collects or exfiltrates no user data.
+- **Safety and permissions**: by default this skill only *reads* its own `references/` and `templates/`; it runs no system commands and makes no network requests beyond optional WebSearch / WebFetch; it collects or exfiltrates no user data. **Optional self-update**: step 4 ("Dynamic backfill") can *write* to the skill's own `references/design_methodology.md` and `references/methodology_registry.md` — but **only when you explicitly enable it** (e.g., "update your methodology"). It never writes to your own files or project directories.
 
 ## Example
 
@@ -157,7 +157,7 @@ When generating advice, surface the source tag of each cited entry and distingui
 1. **解析输入**。提取设计目标(反应类型 / 体系 / 性能),并收集多来源证据——catalyst-search 文献矩阵 `[CS]`、用户经 AI / skill 提供的资料 `[AI]`、外部渠道 `[EXT]`。输入不完整(缺反应类型或材料体系)时,先向用户澄清,不臆测。
 2. **按四层匹配规律**。目标映射到 L1 理论(选机理方向)→ L2 方法工具(选合成 / 表征手段)→ L3 参数(定参数窗口)→ L4 验证(定评测路径)。
 3. **生成建议**。输出组分选择 + 结构设计 + 合成策略 + 条件优化 + 验证建议。每条引用注明**来源标签**(及 DOI)与置信度,区分"文献已证实"与"经验推测"。
-4. **动态回填(演进)**。若本次用到用户新提供的文献 / 结论产生了新规律,按 `references/methodology_update_protocol.md` 校验后回填 `design_methodology.md` 与 `methodology_registry.md`(含来源、DOI、置信、状态)。证据不足(仅 `[EXP]`)的方向,主动建议调用 catalyst-search 补检以升级为 `[CS]`。
+4. **动态回填(演进,需显式启用)**。仅当用户明确要求更新知识库时(例如"更新你的方法论 / 记住这条"),才按 `references/methodology_update_protocol.md` 校验后回填本技能自身的 `references/design_methodology.md` 与 `references/methodology_registry.md`(含来源、DOI、置信、状态)。否则保持内置方法论只读,**不**修改任何技能文件。证据不足(仅 `[EXP]`)的方向,主动建议调用 catalyst-search 补检以升级为 `[CS]`。
 5. **输出**。按 `templates/design_proposal.md` 输出设计建议书,引用采用 GB/T 7714(格式见 catalyst-search 的 `templates/citation_gb7714.md`,本技能自带同名模板亦可)。
 
 ## 输出接口
@@ -175,7 +175,7 @@ When generating advice, surface the source tag of each cited entry and distingui
 - 建议须有据(内置方法论或所提供文献),不凭空断言。
 - 明确区分"文献已证实"与"经验推测"。
 - 设计建议须附带可执行的验证路径(表征 / 测试),便于用户复核。
-- **安全与权限**:本技能仅读取自带 `references/`、`templates/`;不执行系统命令、不写入用户文件、不发起除可选 WebSearch / WebFetch 外的网络请求;不收集或外传用户数据。
+- **安全与权限**:默认情况下本技能仅*读取*自带 `references/`、`templates/`;不执行系统命令,除可选的 WebSearch / WebFetch 外不发起网络请求,不收集或外传用户数据。**可选的自更新**:工作流第 4 步"动态回填"可*写入*本技能自身的 `references/design_methodology.md` 与 `references/methodology_registry.md` 以演进知识库——但**仅在您显式启用时**(例如"更新你的方法论")才会发生,且绝不会写入您自己的文件或项目目录。
 
 ## 示例
 

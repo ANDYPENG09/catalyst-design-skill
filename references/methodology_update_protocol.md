@@ -2,8 +2,8 @@
 
 > 目的：使 catalyst-design 的方法论体系能随新增文献**主动演进**，而非静态固定。
 > Purpose: let catalyst-design's methodology **evolve proactively** with new literature, rather than stay static.
-> 触发时机：每次收到新的证据来源（见下）即执行"采集→校验→归类→入库→复核"闭环。
-> Trigger: on every new evidence source (below), run the "capture → verify → classify → commit → review" loop.
+> 触发时机：**仅当用户在对话中明确要求更新知识库时**（例如"更新你的方法论 / 记住这条"）才执行本闭环；默认不触发，技能保持只读。参见 SKILL.md 工作流第 4 步。
+> Trigger: run this loop **only when the user explicitly opts in within the conversation** (e.g., "update your methodology"); by default it is not triggered and the skill stays read-only. See SKILL.md workflow step 4.
 
 ---
 
