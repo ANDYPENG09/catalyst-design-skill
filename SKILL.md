@@ -3,15 +3,9 @@ name: catalyst-design
 version: 1.0.5
 homepage: https://github.com/ANDYPENG09/catalyst-design-skill
 category: chemistry
-platforms:
-  - WorkBuddy
-  - Claude Code
-  - Cursor
-  - OpenClaw
-  - Hermes
-  - QClaw
-  - ima
-  - Codex
+platforms: [linux, macos, windows]
+metadata:
+  agents: [WorkBuddy, Claude Code, Cursor, OpenClaw, Hermes, QClaw, ima, Codex]
 description: Catalyst design guidance skill. Based on a layered, traceable, and dynamically evolving methodology system (fusing catalyst-search retrieval results, user-acquired materials via AI/skills, and external channels), it provides advice on catalyst composition selection, structural design, synthesis strategy, and performance optimization. Runs standalone; also collaborates with catalyst-search — consuming its structured literature output (matrix) for sharper targeting and feeding new evidence back into the methodology base.
 agent_created: true
 ---
