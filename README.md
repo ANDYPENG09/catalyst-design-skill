@@ -10,7 +10,7 @@ A catalyst design guidance skill built on a layered, traceable, dynamically evol
 
 ## Compatibility
 
-Follows the standard [Agent Skills](https://github.com/anthropics/agent-skills) (`SKILL.md`) format with no script dependencies.
+Follows the standard [Agent Skills](https://agentskills.io/specification) (`SKILL.md`) format with no script dependencies.
 
 | Tool | Status | Note |
 |---|---|---|
@@ -21,7 +21,7 @@ Follows the standard [Agent Skills](https://github.com/anthropics/agent-skills) 
 | WorkBuddy | ✅ | SkillHub ecosystem |
 | QClaw | ✅ | OpenClaw framework |
 | ima | ✅ | Knowledge hub |
-| Codex (OpenAI) | ⚠️ | Non-native; adapt via AGENTS.md |
+| [Codex (OpenAI)](https://developers.openai.com/codex/skills/) | ✅ | Native skill discovery in `~/.agents/skills/catalyst-design/` |
 
 > ✅ `catalyst-design` has no tool dependencies; works in all the above.
 
@@ -61,7 +61,7 @@ skillhub install catalyst-design
 
 ## 兼容性
 
-遵循标准 [Agent Skills](https://github.com/anthropics/agent-skills)（`SKILL.md`）格式，无脚本依赖。
+遵循标准 [Agent Skills](https://agentskills.io/specification)（`SKILL.md`）格式，无脚本依赖。
 
 | 工具 | 状态 | 说明 |
 |---|---|---|
@@ -72,7 +72,7 @@ skillhub install catalyst-design
 | WorkBuddy | ✅ | SkillHub 生态 |
 | QClaw | ✅ | OpenClaw 框架 |
 | ima | ✅ | 知识号发布 |
-| Codex (OpenAI) | ⚠️ | 非原生；需经 AGENTS.md 适配 |
+| [Codex (OpenAI)](https://developers.openai.com/codex/skills/) | ✅ | 原生识别 `~/.agents/skills/catalyst-design/` 下的技能 |
 
 > ✅ `catalyst-design` 无工具依赖，以上工具均可用。
 
