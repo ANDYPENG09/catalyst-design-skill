@@ -1,12 +1,12 @@
 ---
 name: catalyst-design
-version: 1.0.5
+version: 1.0.6
 homepage: https://github.com/ANDYPENG09/catalyst-design-skill
 category: chemistry
 platforms: [linux, macos, windows]
 metadata:
   agents: [WorkBuddy, Claude Code, Cursor, OpenClaw, Hermes, QClaw, ima, Codex]
-description: Catalyst design guidance skill. Based on a layered, traceable, and dynamically evolving methodology system (fusing catalyst-search retrieval results, user-acquired materials via AI/skills, and external channels), it provides advice on catalyst composition selection, structural design, synthesis strategy, and performance optimization. Runs standalone; also collaborates with catalyst-search — consuming its structured literature output (matrix) for sharper targeting and feeding new evidence back into the methodology base.
+description: Catalyst design guidance skill. Based on a layered, traceable, and dynamically evolving methodology system (fusing catalyst-search retrieval results, user-acquired materials via AI/skills, and external channels), it provides advice on catalyst composition selection, structural design, synthesis strategy, and performance optimization. Runs standalone; also collaborates with catalyst-search — consuming its structured literature output (matrix) for sharper targeting and updating its methodology only on explicit request.
 agent_created: true
 ---
 
@@ -38,7 +38,7 @@ agent_created: true
 
 ## Methodology system (layered, multi-source, traceable, evolvable)
 
-The methodology continuously fuses multi-source evidence, organized in four layers, and evolves dynamically with new literature.
+Use the four layers to distinguish reported results, design hypotheses and validation. The files stay read-only unless the user expressly requests a knowledge-base update.
 
 - Full layered knowledge base: `references/design_methodology.md` (each entry carries a source tag, confidence, and update date).
 - Dynamic update mechanism: `references/methodology_update_protocol.md`.
@@ -46,29 +46,29 @@ The methodology continuously fuses multi-source evidence, organized in four laye
 
 ### Four-layer framework
 
-- **L1 — Theory**: structure–property relations, d-band center, Sabatier principle, mechanism typing (AEM / LOM; Volmer–Heyrovsky), activity–stability trade-off, defects as activity, bifunctional synergy.
+- **L1 — Theory**: structure–property relations, d-band center, Sabatier principle, competing mechanisms (AEM / LOM, Volmer–Heyrovsky), activity and stability, defects and bifunctional hypotheses.
 - **L2 — Methods and tools**: synthesis library (SEA, low-melting doping, ligand anchoring, single-source pyrolysis, Joule heating, templating, grain-boundary engineering), characterization and computation (XRD, STEM, XPS, EXAFS, DFT, ML), structural design (size, ordering, core–shell, support, single- and dual-atom sites).
-- **L3 — Parameters**: annealing temperature (450–1150 °C), cooling rate (slow cooling ≤ 2 °C/min), atmosphere, particle size, doping level, composition ratio, post-treatment.
-- **L4 — Validation**: RDE → MEA tiered evaluation, applicable standards (TCASMES 400-2024, T/CRES 0030-2025), per-system benchmarks, ordering / stability / scale-up validation.
+- **L3 — Parameters**: compare thermal history, atmosphere, size, composition and post-treatment within each studied system. Keep reported conditions distinct from proposed tests.
+- **L4 — Validation**: select the reaction, device, control, benchmark and durability endpoint. Verify which standard and edition apply before referring to any protocol.
 
 ### Source tags (traceability)
 
-`[CS]` catalyst-search retrieval (with DOI) · `[AI]` user-acquired via AI / skill · `[EXT]` external channel (conference, patent, standard, internal data) · `[EXP]` empirical guess (to verify). Confidence: ★–★★★.
+`[CS]` traceable public literature including catalyst-search · `[AI]` AI lead · `[EXT]` external record · `[EXP]` untested inference. Confidence: ★–★★★.
 
-When generating advice, surface the source tag of each cited entry and distinguish "literature-confirmed" from "empirical guess".
+Check the registry first. Only scoped `active` claims support advice. Mark `pending` leads or unmatched extrapolations as unverified. A DOI alone cannot validate a claim.
 
 ## Workflow
 
-1. **Parse input**. Extract the design goal and collect multi-source evidence — catalyst-search matrix `[CS]`, user-provided `[AI]`, external `[EXT]`. If the input is incomplete (missing reaction type or material system), ask the user to clarify first; do not guess.
-2. **Match rules by layer**. Map the goal to L1 theory (mechanism direction) → L2 methods (synthesis / characterization) → L3 parameters (windows) → L4 validation (evaluation path).
-3. **Generate advice**. Output composition, structure, synthesis, conditions, and validation. Each citation must note its source tag (and DOI) and confidence, and distinguish confirmed from guessed.
-4. **Dynamic backfill (evolve, opt-in)**. Only when the user explicitly asks to update the knowledge base (e.g., "update your methodology" / "remember this"): validate new rules per `methodology_update_protocol.md` and backfill the skill's own `references/design_methodology.md` and `references/methodology_registry.md` (source, DOI, confidence, status). Otherwise keep the built-in methodology read-only and do **not** modify any skill files. For under-evidenced (only `[EXP]`) directions, proactively suggest a catalyst-search re-check to upgrade to `[CS]`.
-5. **Output**. Write the design proposal per `templates/design_proposal.md` and cite in GB/T 7714 (see catalyst-search's `templates/citation_gb7714.md` or this skill's own copy).
+1. **Parse input**. Extract reaction and material or performance need, plus medium, configuration, loading, normalization and endpoint where relevant. Ask only for missing details that change the choice. An unspecified material may be the design question.
+2. **Match rules by layer**. Map the goal to L1 theory (mechanism direction) → L2 methods (synthesis / characterization) → L3 parameters (study context) → L4 validation (evaluation path).
+3. **Generate advice**. Separate observation, author interpretation, computation and proposed transfer. Cite source ID, locator, tag and confidence for each material claim. Keep opposing evidence visible. Offer route comparisons and discriminating controls. Never convert literature values into hazardous recipes, equipment settings or site instructions. Leave execution and safety to qualified personnel.
+4. **Dynamic backfill (evolve, opt-in)**. Only when the user explicitly asks to update the knowledge base (e.g., "update your methodology" / "remember this"): validate new rules per `references/methodology_update_protocol.md` and backfill the skill's own `references/design_methodology.md` and `references/methodology_registry.md` (source, DOI, confidence, status). Otherwise keep the built-in methodology read-only and do **not** modify any skill files. For under-evidenced (only `[EXP]`) directions, suggest a literature check without assuming an upgrade.
+5. **Output**. Follow `templates/design_proposal.md` including its citation fields. Optional companion formatting help is available in catalyst-search. Never invent missing publication details.
 
 ## Output interface
 
 - Design proposal covering composition, structure, synthesis, conditions, and validation; format per `templates/design_proposal.md`.
-- When citing literature, give a GB/T 7714 citation and label each item "literature-supported" or "empirical guess".
+- Use verified GB/T 7714 fields for literature. Mark gaps and keep hypotheses outside the bibliography.
 
 ## Division of labor
 
@@ -78,19 +78,17 @@ When generating advice, surface the source tag of each cited entry and distingui
 ## Notes
 
 - Advice must be grounded in the built-in methodology or supplied literature; no ungrounded claims.
-- Clearly distinguish "literature-confirmed" from "empirical guess".
+- A measured activity result does not prove a mechanism, future performance or stability under another protocol.
 - Advice must include an actionable validation path (characterization, testing) for user verification.
-- **Safety and permissions**: by default this skill only *reads* its own `references/` and `templates/`; it runs no system commands and makes no network requests beyond optional WebSearch / WebFetch; it collects or exfiltrates no user data. **Optional self-update**: step 4 ("Dynamic backfill") can *write* to the skill's own `references/design_methodology.md` and `references/methodology_registry.md` — but **only when you explicitly enable it** (e.g., "update your methodology"). It never writes to your own files or project directories.
+- **Safety and permissions**: by default this skill only *reads* its own `references/` and `templates/`; it runs no system commands and makes no network requests beyond optional WebSearch / WebFetch; use only public identifiers for optional source checks and never transmit private records. **Optional self-update**: step 4 ("Dynamic backfill") can *write* to the skill's own `references/design_methodology.md` and `references/methodology_registry.md` — but **only when you explicitly enable it** (e.g., "update your methodology"). It never writes to your own files or project directories.
 
 ## Example
 
-- **Input**: design an acidic OER catalyst with η₁₀ < 200 mV and stability > 500 h.
-- **Output**:
-  - Composition: Ru@IrOₓ core–shell (high-activity Ru core, dissolution-resistant IrOₓ shell). `[CS]` ★★★
-  - Structure: core–shell interfacial charge redistribution, optimizing oxygen-intermediate adsorption on Ru. `[CS]` ★★★
-  - Synthesis: Adams fusion for the IrOₓ shell, followed by reductive Ru deposition. `[CS]` ★★
-  - Conditions: anneal at 400–500 °C (too high drives Ru into the shell, too low gives insufficient ordering). `[EXP]` ★
-  - Validation: RDE for η₁₀ and Tafel slope; ICP-MS for Ru / Ir dissolution monitoring; 30 000-cycle ADT. `[CS]` ★★★
+**Goal** — acidic OER η₁₀ below 200 mV and more than 500 h of stability, material open.
+
+- **Decision** — shortlist grain-boundary-rich RuO₂ for a matched comparison. Clarify whether durability means an electrode or PEM cell, at what current, and with what permitted drift. Do not claim the combined target yet.
+- **Evidence** — L4.04 `[CS]` ★★, [He et al., abstract](https://doi.org/10.1002/anie.202405798). Reported η₁₀ is 187 mV. The electrode ran over 550 h in 0.1 M HClO₄. The PEM cell test lasted 100 h at 100 mA cm⁻². Its 2 A cm⁻² polarization point cannot extend that duration.
+- **Design inference** — L2.10 → `[EXP]` ★. Compare a boundary-rich route with a lower-boundary RuO₂ control at matched support and loading. Check morphology, accessible area, dissolution and potential drift at the agreed current. If the gap disappears after area normalization, weaken the boundary-specific activity explanation. Device durability remains a separate test.
 
 ## Project home
 
@@ -127,7 +125,7 @@ When generating advice, surface the source tag of each cited entry and distingui
 
 ## 设计方法论体系(分层、多来源、可追溯、可演进)
 
-方法论持续融合多来源证据,按四层体系组织,并可随新增文献动态更新。
+四层方法分别支持文献结果、设计假设与验证。默认只读，仅在用户明确要求更新知识库时才可回填。
 
 - 完整分层知识库:`references/design_methodology.md`(每条带来源标签 + 置信度 + 更新日期)。
 - 动态更新机制:`references/methodology_update_protocol.md`。
@@ -135,29 +133,29 @@ When generating advice, surface the source tag of each cited entry and distingui
 
 ### 四层体系
 
-- **L1 基础理论层**:构效关系、d 带中心、Sabatier 原理、反应机理分型(AEM / LOM;Volmer–Heyrovsky)、活性–稳定性权衡、缺陷即活性、双功能协同。
+- **L1 基础理论层**：构效关系、d 带中心、Sabatier 原理、机理假设（AEM / LOM、Volmer–Heyrovsky）、活性与稳定性、缺陷和双功能协同假设。
 - **L2 方法工具层**:合成方法库(SEA、低熔点掺杂、配体锚定、单源热解、Joule heating、模板、晶界工程等);表征与计算工具(XRD、STEM、XPS、EXAFS、DFT、ML);结构设计手段(尺寸、有序化、核壳、载体、单/双原子)。
-- **L3 技术参数层**:退火温度(450–1150 °C)、降温速率(慢冷 ≤ 2 °C/min)、气氛、粒径、掺杂量、组分配比、后处理。
-- **L4 实践验证层**:RDE → MEA 分级评测、相关标准(TCASMES 400-2024、T/CRES 0030-2025)、各体系性能基准、有序度 / 稳定性 / 放大验证。
+- **L3 技术参数层**：在各研究体系内比较热历史、气氛、尺寸、配比与后处理。区分文献条件和待验证方案。
+- **L4 实践验证层**：按反应、装置选择对照、基准及耐久终点，核实标准范围和版次。
 
 ### 来源标签(可追溯性)
 
-`[CS]` catalyst-search 检索文献(含 DOI) · `[AI]` 用户经 AI / skill 获取 · `[EXT]` 外部渠道(会议、专利、标准、内部数据) · `[EXP]` 经验推测(待验证)。置信度:★–★★★。
+`[CS]` 可追溯公开文献（含 catalyst-search）· `[AI]` AI 线索 · `[EXT]` 外部记录 · `[EXP]` 待验证推断。置信度 ★–★★★。
 
-生成建议时须带出所引条目的来源标签,区分"文献已证实"与"经验推测"。
+先核台账。仅以 `active` 条目的限定事实作依据。`pending` 和跨体系类比须标待验证，DOI 本身不能证明结论。
 
 ## 工作流
 
-1. **解析输入**。提取设计目标(反应类型 / 体系 / 性能),并收集多来源证据——catalyst-search 文献矩阵 `[CS]`、用户经 AI / skill 提供的资料 `[AI]`、外部渠道 `[EXT]`。输入不完整(缺反应类型或材料体系)时,先向用户澄清,不臆测。
-2. **按四层匹配规律**。目标映射到 L1 理论(选机理方向)→ L2 方法工具(选合成 / 表征手段)→ L3 参数(定参数窗口)→ L4 验证(定评测路径)。
-3. **生成建议**。输出组分选择 + 结构设计 + 合成策略 + 条件优化 + 验证建议。每条引用注明**来源标签**(及 DOI)与置信度,区分"文献已证实"与"经验推测"。
-4. **动态回填(演进,需显式启用)**。仅当用户明确要求更新知识库时(例如"更新你的方法论 / 记住这条"),才按 `references/methodology_update_protocol.md` 校验后回填本技能自身的 `references/design_methodology.md` 与 `references/methodology_registry.md`(含来源、DOI、置信、状态)。否则保持内置方法论只读,**不**修改任何技能文件。证据不足(仅 `[EXP]`)的方向,主动建议调用 catalyst-search 补检以升级为 `[CS]`。
-5. **输出**。按 `templates/design_proposal.md` 输出设计建议书,引用采用 GB/T 7714(格式见 catalyst-search 的 `templates/citation_gb7714.md`,本技能自带同名模板亦可)。
+1. **解析输入**。明确反应及材料或性能诉求，并按需核对介质、配置、载量、归一化及终点。仅追问影响选择的信息，材料本身可以是待选项。
+2. **按四层匹配规律**。目标映射到 L1 理论(选机理方向)→ L2 方法工具(选合成 / 表征手段)→ L3 参数(限定适用条件)→ L4 验证(定评测路径)。
+3. **生成建议**。分列实测、作者解释、计算和迁移假设，标明编号、位置、标签及置信度，保留相反证据。提供路线比较和判别对照。不将文献值转为危险配方、设备设定或现场指令，执行和安全由合格人员负责。
+4. **动态回填(演进,需显式启用)**。仅当用户明确要求更新知识库时(例如"更新你的方法论 / 记住这条"),才按 `references/methodology_update_protocol.md` 校验后回填本技能自身的 `references/design_methodology.md` 与 `references/methodology_registry.md`(含来源、DOI、置信、状态)。否则保持内置方法论只读,**不**修改任何技能文件。证据不足(仅 `[EXP]`)的方向,可建议补检，核实前不得升级。
+5. **输出**。按 `templates/design_proposal.md` 及其中的著录字段输出。可选用 catalyst-search 的引用模板，缺项不能猜填。
 
 ## 输出接口
 
 - 设计建议书(组分 / 结构 / 合成 / 条件 / 验证),格式见 `templates/design_proposal.md`。
-- 若引用文献,给出 GB/T 7714 引用,并标明"文献支撑"或"经验推测"。
+- 用已核实字段按 GB/T 7714 著录，注明缺项。推断单列，不作为文献。
 
 ## 与其他能力分工
 
@@ -167,19 +165,17 @@ When generating advice, surface the source tag of each cited entry and distingui
 ## 注意事项
 
 - 建议须有据(内置方法论或所提供文献),不凭空断言。
-- 明确区分"文献已证实"与"经验推测"。
+- 实测活性不证明机理、未来性能或另一条件下的稳定性。
 - 设计建议须附带可执行的验证路径(表征 / 测试),便于用户复核。
-- **安全与权限**:默认情况下本技能仅*读取*自带 `references/`、`templates/`;不执行系统命令,除可选的 WebSearch / WebFetch 外不发起网络请求,不收集或外传用户数据。**可选的自更新**:工作流第 4 步"动态回填"可*写入*本技能自身的 `references/design_methodology.md` 与 `references/methodology_registry.md` 以演进知识库——但**仅在您显式启用时**(例如"更新你的方法论")才会发生,且绝不会写入您自己的文件或项目目录。
+- **安全与权限**:默认情况下本技能仅*读取*自带 `references/`、`templates/`;不执行系统命令,除可选的 WebSearch / WebFetch 外不发起网络请求,仅用公开标识核查来源，不外传私有记录。**可选的自更新**:工作流第 4 步"动态回填"可*写入*本技能自身的 `references/design_methodology.md` 与 `references/methodology_registry.md` 以演进知识库——但**仅在您显式启用时**(例如"更新你的方法论")才会发生,且绝不会写入您自己的文件或项目目录。
 
 ## 示例
 
-- **输入**:设计一个酸性 OER 催化剂,要求 η₁₀ < 200 mV、稳定 > 500 h。
-- **输出**:
-  - 组分:Ru@IrOₓ 核壳(Ru 核活性高、IrOₓ 壳抗溶)。`[CS]` ★★★
-  - 结构:核壳界面电荷重分布,优化 Ru 的含氧中间体吸附。`[CS]` ★★★
-  - 合成:Adams Fusion 制 IrOₓ 壳 + 还原沉积 Ru 核。`[CS]` ★★
-  - 条件:退火 400–500 °C(过高致 Ru 溶入壳,过低有序度不足)。`[EXP]` ★
-  - 验证:RDE 测 η₁₀ / Tafel;ICP-MS 监测 Ru / Ir 溶解;30k 圈 ADT。`[CS]` ★★★
+**目标**为酸性 OER η₁₀ 低于 200 mV、稳定超过 500 h，材料待选。
+
+- **决定**。富晶界 RuO₂ 可进入对照筛选。先明确耐久指电极还是整槽、测试电流及允许漂移。暂不能判定联合达标。
+- **证据**。L4.04 `[CS]` ★★，[He 等摘要](https://doi.org/10.1002/anie.202405798)报告 η₁₀ 为 187 mV，电极在 0.1 M HClO₄ 中运行超过 550 h。整槽在 100 mA cm⁻² 下测试 100 h，2 A cm⁻² 的极化点不能替代耐久测试。
+- **设计推断**。L2.10 → `[EXP]` ★。在匹配载体与载量时比较高低晶界密度的 RuO₂，核对形貌、可达面积、溶解及约定电流下的电位漂移。若按面积归一后差异消失，削弱晶界特异活性解释。器件耐久另证。
 
 ## 项目主页
 

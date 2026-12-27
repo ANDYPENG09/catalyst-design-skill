@@ -11,14 +11,14 @@
 
 | 来源 Source | 触发方式 Trigger | 处理要点 Handling notes |
 |---|---|---|
-| catalyst-search 检索结果 `[CS]` | 用户提供文献矩阵，或本技能建议 catalyst-search 补检<br>User supplies matrix, or skill suggests catalyst-search re-check | 已含 DOI，可直接校验入库<br>Already has DOI; verify & commit directly |
-| 用户经 AI 对话 / 其他 skill 获取的文献 `[AI]` | 用户在对话中粘贴/上传文献片段或结论<br>User pastes/uploads snippets or conclusions in chat | **须补齐 DOI/出处**后再入库；无法核实的降为 [EXP]<br>**Must add DOI/source** before commit; unverifiable → downgrade to [EXP] |
-| 其他外部渠道 `[EXT]` | 会议、专利、标准、行业报告、课题组内部数据<br>Conference, patent, standard, industry report, group-internal data | 注明具体出处(专利号/标准号/会议名)，标注非同行评议<br>Name exact source (patent/no./standard/no./conf. name); mark non-peer-reviewed |
+| catalyst-search 检索结果 `[CS]` | 用户提供文献矩阵，或本技能建议 catalyst-search 补检<br>User supplies matrix, or skill suggests catalyst-search re-check | 核对 DOI、原文位置与条件<br>Verify identity, locator, conditions and actual claim before inclusion |
+| 用户经 AI 对话 / 其他 skill 获取的文献 `[AI]` | 用户在对话中粘贴/上传文献片段或结论<br>User pastes/uploads snippets or conclusions in chat | **须补齐 DOI/出处**后再入库；无法核实的降为 [EXP]<br>**Must add DOI/source** before recording; unverifiable → downgrade to [EXP] |
+| 其他外部渠道 `[EXT]` | 会议、专利、标准、公开行业报告<br>Conference, patent, standard, public industry report | 注明具体出处(专利号/标准号/会议名)，标注非同行评议<br>Name exact source (patent/no./standard/no./conf. name); mark non-peer-reviewed |
 
 ## 二、更新闭环流程（五步）| Update loop (five steps)
 
 ```
-① 采集 Capture  → ② 校验 Verify  → ③ 归类 Classify  → ④ 入库 Commit  → ⑤ 复核/淘汰 Review
+① 采集 Capture  → ② 校验 Verify  → ③ 归类 Classify  → ④ 入库 Record  → ⑤ 复核/淘汰 Review
 ```
 
 1. **采集(Capture)**：从触发源提取"设计规律/参数/方法"候选条目，记录原始出处。
@@ -26,20 +26,24 @@
 2. **校验(Verify)**：
    - 核实真实性：优先取有 DOI/专利号/标准号者；[AI] 来源须能溯源，否则降为 [EXP] 并标"待验证"。
      - Authenticity: prefer entries with DOI/patent no./standard no.; [AI] must be traceable, else → [EXP] "to verify".
-   - 评估置信度：多来源交叉→★★★；单一可靠来源→★★；经验/单点→★。
-     - Confidence: multi-source cross → ★★★; single reliable → ★★; empirical/single-point → ★.
+- 置信度按同一限定结论核对。独立且条件相符的多来源为 ★★★，单一可追溯结果为 ★★，题名线索、推断或待查事项为 ★ 且 pending。
+     - Use ★★★ only for independent comparable support of the same claim, ★★ for a scoped traceable report, ★ for leads or hypotheses (pending). Trace review citations to avoid double counting.
+   - 仅保留可复用的公开事实及必要出处，不写入私有记录、受保护的正文或原始数据。
+     - Keep only shareable public facts and attribution. Exclude private records, protected text and raw datasets.
+
 3. **归类(Classify)**：判定归属层级 L1 理论 / L2 方法工具 / L3 参数 / L4 验证，分配编号 `层号.序号`。
    - Decide layer L1/L2/L3/L4 and assign ID `layer.seq`.
-4. **入库(Commit)**：
+4. **入库(Record)**：
    - 写入 `design_methodology.md` 对应层级表格（含来源标签、置信度、更新日期）。
      - Write to the matching layer table in `design_methodology.md` (source tag, confidence, update date).
    - 同步在 `methodology_registry.md` 追加一行台账（编号/摘要/来源/DOI/置信/日期/状态）。
      - Append one registry row in `methodology_registry.md` (ID/summary/source/DOI/conf/date/status).
 5. **复核/淘汰(Review)**：
-   - 冲突：新证据与旧条目矛盾时，保留高置信/新时效者，旧条目状态改为 `superseded` 并注明被谁取代。
-     - Conflict: keep higher-confidence / newer; set old entry to `superseded` and note what replaces it.
-   - 过期：历史条目每季度复核；被推翻的标 `deprecated`，不删除以保留审计痕迹。
-     - Stale: review historical entries quarterly; overturned → `deprecated` (kept, not deleted, for audit trail).
+- 冲突时并列记录差异及测试条件。仅在可比且有依据替代时标 superseded 并注明新编号。
+     - Retain contradictory results and compare protocols. Mark superseded only with justification and a replacement ID. Recency alone cannot resolve a conflict.
+
+   - 过期：可在下次获准更新时复核；被推翻的标 `deprecated`，不删除以保留审计痕迹。
+     - Stale: review on the next authorized update; overturned → `deprecated` (kept, not deleted, for audit trail).
 
 ## 三、条目状态机 | Entry state machine
 `active`（生效）→ `superseded`（被更新证据取代）/ `deprecated`（已废弃）/ `pending`（待验证，多见于 [AI]/[EXP]）。
@@ -51,7 +55,7 @@
 - **增量优先 | Incremental first**：默认追加新条目，不覆盖历史；确需修改则在 registry 记一次变更记录。
   - Append by default, don't overwrite history; if edit needed, log a change in the registry.
 - **来源不可省 | Source mandatory**：任何入库条目必须带来源标签；无法溯源者不得标为 [CS]/[EXT]。
-  - Every committed entry must carry a source tag; untraceable ones must not be labeled [CS]/[EXT].
+  - Every recorded entry must carry a source tag; untraceable ones must not be labeled [CS]/[EXT].
 - **周期复核 | Periodic review**：建议每季度或每积累 ≥10 条新证据时，对 L1–L4 全表做一次时效与冲突复核。
   - Suggest quarterly, or every ≥10 new evidences, a full L1–L4 recency & conflict review.
 - **与检索联动 | Link with search**：当某设计方向证据不足(仅 [EXP])时，主动建议调用 catalyst-search 补检以升级为 [CS]。
